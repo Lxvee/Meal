@@ -1,0 +1,1215 @@
+import { useState, useEffect, useCallback } from “react”;
+
+// ═══════════════════════════════════════════════════════════════
+// DATA LAYER
+// ═══════════════════════════════════════════════════════════════
+
+const RECIPES = {
+“juicy-chicken”: {
+id: “juicy-chicken”, emoji: “🍗”, tag: “CORE GUIDE”, color: “#D4956A”,
+name: “Juicy High-Protein Chicken”,
+desc: “Master this and you unlock every meal in this app.”,
+protein: 46, carbs: 0, calories: 250, fat: 8,
+prepTime: “8 min”, cookTime: “20 min”, portable: false,
+ingredients: [
+{ amt: “200g”, item: “Chicken breast” },
+{ amt: “1 tbsp”, item: “Olive oil” },
+{ amt: “1 tsp”, item: “Garlic powder” },
+{ amt: “1 tsp”, item: “Paprika” },
+{ amt: “½ tsp”, item: “Salt” },
+{ amt: “½ tsp”, item: “Black pepper” },
+{ amt: “½ tsp”, item: “Dried oregano” },
+],
+steps: [
+{ t: “Pat dry + season”, d: “Pat chicken dry with paper towel. Rub olive oil all over, then coat with garlic powder, paprika, salt, pepper, oregano. Wait 5 minutes.” },
+{ t: “PAN METHOD — heat first”, d: “Medium heat pan. Wait 2 min until hot. Add tiny oil. Sizzle test: drop of water should evaporate immediately.” },
+{ t: “Cook without moving”, d: “Place chicken down. DO NOT touch for 6–7 min. Flip once. Cook other side 6–7 min more.” },
+{ t: “OVEN METHOD”, d: “200°C (390°F). Season chicken, place on tray. Bake 22–25 min. Check no pink inside.” },
+{ t: “The rest (most important)”, d: “Remove from heat. Cover loosely with foil or a plate. Wait 5 full minutes before cutting. Skipping this = dry chicken.” },
+{ t: “Check it’s done”, d: “Cut the thickest part. Inside = white/cream colour. Juices run clear. No pink = done.” },
+],
+tips: [“Never high heat — outside burns before inside cooks”, “Don’t press down on the pan — squeezes moisture out”, “5 min rest is not optional. It makes it 3× juicier”, “Batch: season 500g at once, bake together, split into 4 meals”],
+prepInfo: { fridge: “3–4 days in airtight container”, storage: “Cool 15 min before sealing. Slice first for faster reheating.”, reheat: “Microwave 90 sec with splash of water on top. Or pan on low heat with lid, 3 min.” },
+},
+“fluffy-rice”: {
+id: “fluffy-rice”, emoji: “🍚”, tag: “CORE GUIDE”, color: “#8AAF8A”,
+name: “Fluffy Rice — No Clumps”,
+desc: “The technique that makes or breaks every rice dish.”,
+protein: 5, carbs: 68, calories: 310, fat: 1,
+prepTime: “3 min”, cookTime: “18 min”, portable: false,
+ingredients: [
+{ amt: “1 cup (185g)”, item: “White rice (jasmine or basmati)” },
+{ amt: “1.5 cups”, item: “Cold water” },
+{ amt: “½ tsp”, item: “Salt” },
+{ amt: “1 tsp”, item: “Olive oil (optional)” },
+],
+steps: [
+{ t: “Wash the rice”, d: “Put rice in pot. Fill with water, swirl with hand, pour cloudy water out. Repeat 2–3× until water runs clear. Removes starch = no sticky clumps.” },
+{ t: “Add water + salt”, d: “Add 1.5 cups cold water per 1 cup rice. Add salt. Stir once.” },
+{ t: “Boil then drop heat”, d: “High heat until big bubbles appear. Immediately turn to lowest setting. Put lid on tight.” },
+{ t: “15 min — don’t touch”, d: “Set timer. Do NOT lift lid. Do NOT stir. Steam = what cooks it. Leave it.” },
+{ t: “Rest off heat”, d: “Turn heat off. Lid stays on. Wait 5 more minutes. This finishes cooking gently.” },
+{ t: “Fluff with fork”, d: “Use fork to rake through rice. Separate the grains gently. Should be dry, fluffy, separated.” },
+],
+tips: [“Stirring while cooking = instant sticky mess”, “Peeking releases steam = undercooked rice”, “Jasmine and basmati are best for fluffy texture”, “Batch: 3 cups rice at once. Portion into containers Sunday night”],
+prepInfo: { fridge: “4–5 days in airtight container”, storage: “Spread flat to cool before storing. Hot rice in a container steams itself into mush.”, reheat: “Add 1 tbsp water, cover with damp paper towel, microwave 1.5 min. Or reheat in pan with splash of water.” },
+},
+“perfect-pasta”: {
+id: “perfect-pasta”, emoji: “🍝”, tag: “CORE GUIDE”, color: “#C4926A”,
+name: “Perfect Pasta — Every Time”,
+desc: “Al dente texture that holds up to sauces and reheating.”,
+protein: 14, carbs: 78, calories: 390, fat: 3,
+prepTime: “2 min”, cookTime: “12 min”, portable: false,
+ingredients: [
+{ amt: “100g”, item: “Pasta (penne or fusilli)” },
+{ amt: “1L”, item: “Water” },
+{ amt: “1 tbsp”, item: “Salt (for water)” },
+],
+steps: [
+{ t: “Big pot, lots of water”, d: “Pasta needs space to move. Fill large pot with water. Crowded pasta sticks and cooks unevenly.” },
+{ t: “Salt the water well”, d: “Add 1 tbsp salt per litre. Water should taste lightly salty. This is your only chance to season the pasta itself.” },
+{ t: “Rolling boil only”, d: “Full, rapid boil before adding pasta. Gentle simmering = mushy, starchy pasta.” },
+{ t: “Add and stir immediately”, d: “Drop pasta in. Stir right away. Stir again every 2 min. Prevents sticking.” },
+{ t: “Test 2 min early”, d: “Check package time, then taste 2 min before. Al dente = slight firmness when you bite. Not crunchy, not mushy.” },
+{ t: “Drain — do NOT rinse”, d: “Strain through colander. Keep a cup of pasta water before draining — great for making sauces. Do not rinse: washing removes starch that helps sauce cling.” },
+],
+tips: [“Salt the water — it’s not optional”, “Al dente pasta holds up better in meal prep”, “Save pasta water — it makes sauces creamy naturally”, “For cold pasta salads only: rinse with cold water after draining”],
+prepInfo: { fridge: “3–4 days. Toss with 1 tsp olive oil before storing to prevent sticking.”, storage: “Store plain (no sauce) — sauce makes pasta go soggy fast.”, reheat: “Pan with sauce + splash of water. Or microwave 1.5 min, stir halfway.” },
+},
+“chicken-fried-rice”: {
+id: “chicken-fried-rice”, emoji: “🍳”, tag: “SCHOOL LUNCH”, color: “#7A9FBF”,
+name: “Chicken Fried Rice”,
+desc: “The ultimate school meal prep. Lasts 4 days, tastes better cold.”,
+protein: 38, carbs: 52, calories: 480, fat: 12,
+prepTime: “10 min”, cookTime: “15 min”, portable: true,
+ingredients: [
+{ amt: “150g”, item: “Chicken breast (diced small)” },
+{ amt: “2 cups”, item: “Day-old cooked rice” },
+{ amt: “2”, item: “Eggs” },
+{ amt: “½ cup”, item: “Frozen peas and carrots” },
+{ amt: “2 tbsp”, item: “Soy sauce” },
+{ amt: “1 tbsp”, item: “Sesame or olive oil” },
+{ amt: “2 cloves”, item: “Garlic (minced)” },
+],
+steps: [
+{ t: “Prep everything first”, d: “Dice chicken into 1cm pieces. Mince garlic. Beat eggs. Have all ingredients next to the pan — fried rice moves fast.” },
+{ t: “Cook chicken on high”, d: “Hot pan, high heat, oil in. Cook chicken 5–6 min stirring often. Push to side of pan.” },
+{ t: “Scramble eggs in same pan”, d: “Pour eggs into empty side. Scramble quickly, 30 seconds. Mix into chicken.” },
+{ t: “Add garlic + veg”, d: “Add garlic and frozen veg. Stir everything together 2 min.” },
+{ t: “Add rice — high heat”, d: “Add rice. Break clumps. Stir fry on high heat 2–3 min. Let rice sit briefly to get slightly crispy.” },
+{ t: “Soy sauce finish”, d: “Pour soy sauce + sesame oil over everything. Toss 1 min. Taste. Adjust salt.” },
+],
+tips: [“Day-old rice is the secret — fresh rice is too wet”, “High heat throughout = restaurant quality”, “Make 3× recipe on Sunday = lunch for 3 days”, “Tastes great cold — no microwave needed at school”],
+prepInfo: { fridge: “4 days in individual containers”, storage: “Portion immediately into meal prep containers. Eat cold or microwave at school.”, reheat: “Cold = fine at school. Microwave 2 min with splash of water.” },
+},
+“chicken-rice-bowl”: {
+id: “chicken-rice-bowl”, emoji: “🥣”, tag: “SCHOOL LUNCH”, color: “#9B8B7B”,
+name: “Chicken + Rice Bowl”,
+desc: “Clean, balanced, and perfectly portions your protein and carbs.”,
+protein: 44, carbs: 58, calories: 465, fat: 9,
+prepTime: “5 min”, cookTime: “25 min”, portable: true,
+ingredients: [
+{ amt: “180g”, item: “Chicken breast” },
+{ amt: “¾ cup”, item: “White rice (uncooked)” },
+{ amt: “1 tbsp”, item: “Olive oil” },
+{ amt: “1 tsp”, item: “Garlic powder” },
+{ amt: “1 tsp”, item: “Mixed herbs” },
+{ amt: “½”, item: “Lemon (juice)” },
+{ amt: “Salt + pepper”, item: “To taste” },
+],
+steps: [
+{ t: “Start rice first”, d: “Follow the Fluffy Rice Guide. While rice cooks (15 min hands-off), prep and cook chicken.” },
+{ t: “Season chicken”, d: “Coat in olive oil, garlic powder, herbs, salt, pepper.” },
+{ t: “Pan cook”, d: “Medium heat. 6–7 min each side. Rest 5 min. Slice.” },
+{ t: “Bowl it up”, d: “Rice in container first. Sliced chicken on top. Squeeze lemon over. Done.” },
+],
+tips: [“Add soy sauce or hot sauce for different flavor every day”, “Swap rice for pasta if you prepped that instead”, “Prep 4 bowls at once on Sunday”],
+prepInfo: { fridge: “3–4 days. Store chicken separate from rice if possible.”, storage: “Use divided containers to keep chicken from going soggy.”, reheat: “Microwave 2 min, or eat cold — both work.” },
+},
+“chicken-pasta”: {
+id: “chicken-pasta”, emoji: “🍝”, tag: “SCHOOL LUNCH”, color: “#B87B6A”,
+name: “Chicken Pasta”,
+desc: “High-protein pasta that packs well and tastes great at room temp.”,
+protein: 42, carbs: 72, calories: 510, fat: 11,
+prepTime: “10 min”, cookTime: “20 min”, portable: true,
+ingredients: [
+{ amt: “150g”, item: “Chicken breast (sliced)” },
+{ amt: “100g”, item: “Penne pasta” },
+{ amt: “2 tbsp”, item: “Olive oil” },
+{ amt: “2 cloves”, item: “Garlic (minced)” },
+{ amt: “½ tsp”, item: “Chilli flakes (optional)” },
+{ amt: “Salt + pepper”, item: “To taste” },
+{ amt: “Handful”, item: “Cherry tomatoes (halved)” },
+],
+steps: [
+{ t: “Cook pasta al dente”, d: “Follow the Perfect Pasta guide. Drain and toss with 1 tsp olive oil immediately.” },
+{ t: “Cook chicken”, d: “Season chicken. Pan cook 6–7 min each side. Slice into strips.” },
+{ t: “Quick garlic oil sauce”, d: “Same pan, low heat. Add olive oil + garlic. Cook 1 min (don’t burn). Add chilli flakes if using.” },
+{ t: “Combine everything”, d: “Add pasta to pan. Add chicken strips and tomatoes. Toss in garlic oil. Season. Done in 2 min.” },
+],
+tips: [“Olive oil + garlic = a proper sauce in 60 seconds”, “This works at room temperature — perfect for school lunch”, “Make 3 portions at once Sunday for Mon/Tue/Wed”],
+prepInfo: { fridge: “3 days. Toss with 1 tsp olive oil before storing.”, storage: “Airtight container. Room temp for up to 4 hours = fine for school.”, reheat: “Eat at room temp or microwave 1.5 min.” },
+},
+“egg-sandwich”: {
+id: “egg-sandwich”, emoji: “🥚”, tag: “SCHOOL LUNCH”, color: “#C4A84A”,
+name: “High-Protein Egg Sandwich”,
+desc: “Fast, filling, and packed with protein. Takes under 10 minutes.”,
+protein: 28, carbs: 34, calories: 390, fat: 16,
+prepTime: “3 min”, cookTime: “7 min”, portable: true,
+ingredients: [
+{ amt: “3”, item: “Eggs” },
+{ amt: “2 slices”, item: “Whole grain bread” },
+{ amt: “1 slice”, item: “Cheese (cheddar or gouda)” },
+{ amt: “Handful”, item: “Spinach or lettuce” },
+{ amt: “1 tsp”, item: “Butter or oil” },
+{ amt: “Salt + pepper”, item: “To taste” },
+],
+steps: [
+{ t: “Toast bread”, d: “Put bread in toaster. While it toasts, cook eggs.” },
+{ t: “Scramble or fry”, d: “SCRAMBLE: whisk 3 eggs + salt. Low heat, stir slowly 2–3 min. Off heat while still slightly wet.\nFRY: crack into pan, medium heat, 3–4 min for set yolk.” },
+{ t: “Add cheese”, d: “Place cheese on hot eggs immediately. It melts in 30 seconds from residual heat.” },
+{ t: “Build sandwich”, d: “Toast → spinach/lettuce → eggs + melted cheese → toast. Wrap in foil to keep warm if taking to school.” },
+],
+tips: [“Wrap in foil immediately — stays warm for 30–40 min”, “Prep: hard-boil 5 eggs Sunday, use for quick sandwiches all week”, “Add hot sauce for extra flavor”],
+prepInfo: { fridge: “Eat fresh. Hard-boil eggs in advance — last 7 days unpeeled.”, storage: “Wrap in foil or beeswax wrap for transport.”, reheat: “Not recommended — best eaten same day.” },
+},
+“pb-banana”: {
+id: “pb-banana”, emoji: “🥜”, tag: “SNACK”, color: “#8B7A5A”,
+name: “PB + Banana Sandwich & Yogurt”,
+desc: “The perfect school snack combo — protein, carbs, everything.”,
+protein: 22, carbs: 52, calories: 420, fat: 14,
+prepTime: “3 min”, cookTime: “0 min”, portable: true,
+ingredients: [
+{ amt: “2 slices”, item: “Whole grain bread” },
+{ amt: “2 tbsp”, item: “Peanut butter (natural)” },
+{ amt: “1”, item: “Banana (sliced)” },
+{ amt: “150g”, item: “Greek yogurt (plain)” },
+{ amt: “1 tbsp”, item: “Honey” },
+],
+steps: [
+{ t: “Choose natural PB”, d: “Ingredients should say: peanuts, salt. Nothing else. Stir if oil has separated.” },
+{ t: “Spread + layer”, d: “Spread PB on both slices. Layer banana slices on one side. Close it.” },
+{ t: “Pack the yogurt”, d: “Spoon yogurt into small container. Drizzle honey on top. Keep cold or eat within 4 hours.” },
+{ t: “Pack together”, d: “Wrap sandwich in foil or a wrap bag. Pack yogurt separately.” },
+],
+tips: [“Banana goes on the day-of — pre-built sandwiches go soggy”, “Greek yogurt has 2× the protein of regular yogurt”, “Eat sandwich before training, yogurt after for recovery”],
+prepInfo: { fridge: “Yogurt: 2 days pre-portioned. Sandwich: make fresh each morning.”, storage: “PB at room temp is fine. Yogurt must stay cold — use ice pack.”, reheat: “No heating needed.” },
+},
+“egg-breakfast”: {
+id: “egg-breakfast”, emoji: “🍳”, tag: “BREAKFAST”, color: “#C4A44A”,
+name: “High-Protein Egg Breakfast”,
+desc: “3-egg scramble on toast. Done in 8 minutes. Perfect training fuel.”,
+protein: 28, carbs: 20, calories: 340, fat: 17,
+prepTime: “2 min”, cookTime: “6 min”, portable: false,
+ingredients: [
+{ amt: “3”, item: “Eggs” },
+{ amt: “2 slices”, item: “Whole grain toast” },
+{ amt: “30g”, item: “Cheese (optional)” },
+{ amt: “Handful”, item: “Spinach” },
+{ amt: “1 tsp”, item: “Butter or oil” },
+],
+steps: [
+{ t: “Toast + eggs simultaneously”, d: “Start toaster. Beat 3 eggs with salt in a cup. Low heat pan, butter in.” },
+{ t: “Slow scramble”, d: “Pour eggs in. Stir gently and slowly. Remove from heat while still slightly glossy — they finish cooking off the pan.” },
+{ t: “Wilt spinach”, d: “30 sec in same pan. Done.” },
+{ t: “Stack and eat”, d: “Toast → spinach → eggs → cheese on top.” },
+],
+tips: [“Low heat = creamy. High heat = rubbery rubber”, “Eat within 20 min of waking up on training days”],
+prepInfo: { fridge: “Not ideal for prep. Hard-boil 5 eggs Sunday as backup.”, storage: “Eat fresh.”, reheat: “Not recommended.” },
+},
+“yogurt-bowl”: {
+id: “yogurt-bowl”, emoji: “🫐”, tag: “BREAKFAST”, color: “#8B7BAB”,
+name: “Greek Yogurt Power Bowl”,
+desc: “No cooking. 20g protein. Ready in 2 minutes.”,
+protein: 20, carbs: 28, calories: 210, fat: 3,
+prepTime: “2 min”, cookTime: “0 min”, portable: true,
+ingredients: [
+{ amt: “200g”, item: “Greek yogurt (plain, full fat)” },
+{ amt: “½ cup”, item: “Berries (fresh or frozen/thawed)” },
+{ amt: “1 tbsp”, item: “Honey” },
+{ amt: “2 tbsp”, item: “Granola” },
+],
+steps: [
+{ t: “Always choose full-fat Greek”, d: “More protein, more filling, better taste. Plain — never flavored (full of sugar).” },
+{ t: “Thaw berries if frozen”, d: “5 minutes on the counter. The juice creates a natural sauce.” },
+{ t: “Build the bowl”, d: “Yogurt → berries → honey drizzle → granola on top.” },
+],
+tips: [“Greek yogurt has ~18–20g protein per 200g”, “Add granola last to keep it crunchy”, “Pre-pack yogurt in containers Sunday for Mon–Fri breakfast”],
+prepInfo: { fridge: “2 days pre-assembled (without granola)”, storage: “Keep granola separate. Add at school.”, reheat: “No heat. Eat cold.” },
+},
+};
+
+const WEEKLY_PLAN = [
+{ day: “MON”, full: “Monday”, school: true,
+meals: { breakfast: “egg-breakfast”, lunch: “chicken-fried-rice”, snack: “pb-banana”, dinner: “chicken-rice-bowl” }},
+{ day: “TUE”, full: “Tuesday”, school: true,
+meals: { breakfast: “yogurt-bowl”, lunch: “chicken-pasta”, snack: “pb-banana”, dinner: “juicy-chicken” }},
+{ day: “WED”, full: “Wednesday”, school: true,
+meals: { breakfast: “egg-breakfast”, lunch: “chicken-fried-rice”, snack: “pb-banana”, dinner: “chicken-rice-bowl” }},
+{ day: “THU”, full: “Thursday”, school: true,
+meals: { breakfast: “yogurt-bowl”, lunch: “chicken-pasta”, snack: “pb-banana”, dinner: “juicy-chicken” }},
+{ day: “FRI”, full: “Friday”, school: true,
+meals: { breakfast: “egg-breakfast”, lunch: “egg-sandwich”, snack: “yogurt-bowl”, dinner: “chicken-fried-rice” }},
+{ day: “SAT”, full: “Saturday”, school: false,
+meals: { breakfast: “egg-breakfast”, lunch: “chicken-rice-bowl”, snack: “yogurt-bowl”, dinner: “chicken-pasta” }},
+{ day: “SUN”, full: “Sunday”, school: false,
+meals: { breakfast: “yogurt-bowl”, lunch: “chicken-fried-rice”, snack: “pb-banana”, dinner: “chicken-rice-bowl” }},
+];
+
+const PROTEIN_GOAL = 140;
+const CALORIE_GOAL = 2400;
+const DAYS = [“MON”,“TUE”,“WED”,“THU”,“FRI”,“SAT”,“SUN”];
+
+// ═══════════════════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════════════════
+
+function useStorage(key, def) {
+const [val, setVal] = useState(() => {
+try { const s = localStorage.getItem(key); return s ? JSON.parse(s) : def; }
+catch { return def; }
+});
+const save = useCallback(v => {
+const next = typeof v === “function” ? v(val) : v;
+setVal(next);
+try { localStorage.setItem(key, JSON.stringify(next)); } catch {}
+}, [key, val]);
+return [val, save];
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CSS
+// ═══════════════════════════════════════════════════════════════
+
+const CSS = `
+@import url(‘https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap’);
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+–ink:#0C0C0E;–paper:#F5F4F0;–paper2:#EDECEA;–paper3:#E2E0DB;
+–muted:#8A887F;–faint:#C8C6C0;–faint2:#DDDBD6;
+–accent:#2C6E49;–accent2:#40916C;–accent-dim:rgba(44,110,73,0.12);
+–gold:#B5862A;–gold-dim:rgba(181,134,42,0.14);
+–warn:#C0572A;
+–serif:‘Playfair Display’,Georgia,serif;
+–sans:‘Jost’,sans-serif;
+–r:14px;–r-sm:8px;
+–sh:0 2px 16px rgba(12,12,14,0.08);
+–sh-lg:0 8px 40px rgba(12,12,14,0.14);
+–t:0.28s cubic-bezier(0.4,0,0.2,1);
+}
+html,body,#root{height:100%;background:var(–paper);font-family:var(–sans);}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:var(–paper);position:relative;overflow:hidden;}
+
+/* HEADER */
+.hdr{padding:52px 22px 18px;background:var(–paper);border-bottom:1px solid var(–faint2);position:sticky;top:0;z-index:50;}
+.hdr-top{display:flex;align-items:flex-start;justify-content:space-between;}
+.hdr-label{font-size:9px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(–accent);margin-bottom:3px;}
+.hdr-title{font-family:var(–serif);font-size:26px;font-weight:400;color:var(–ink);line-height:1.1;}
+.hdr-title em{font-style:italic;color:var(–accent2);}
+.hdr-streak{display:flex;flex-direction:column;align-items:center;gap:1px;background:var(–accent-dim);border:1px solid rgba(44,110,73,0.2);border-radius:10px;padding:8px 12px;}
+.hdr-streak-num{font-size:20px;font-weight:700;color:var(–accent);line-height:1;}
+.hdr-streak-lbl{font-size:8px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(–accent2);}
+
+/* NAV */
+.nav{display:flex;background:var(–paper);border-bottom:1px solid var(–faint2);position:sticky;top:104px;z-index:49;overflow-x:auto;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{flex-shrink:0;background:none;border:none;border-bottom:2px solid transparent;color:var(–muted);font-family:var(–sans);font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:13px 14px;cursor:pointer;transition:var(–t);margin-bottom:-1px;white-space:nowrap;}
+.nav-btn.on{color:var(–ink);border-bottom-color:var(–accent);}
+
+/* SCROLL */
+.scr{overflow-y:auto;height:calc(100vh - 180px);padding-bottom:36px;-webkit-overflow-scrolling:touch;}
+.scr::-webkit-scrollbar{display:none;}
+
+/* SECTIONS */
+.sec{padding:22px 0;}
+.sec-lbl{font-size:9px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(–accent);padding:0 22px;margin-bottom:14px;}
+.sec-title{font-family:var(–serif);font-size:24px;font-weight:400;color:var(–ink);padding:0 22px;margin-bottom:6px;}
+.sec-sub{font-size:13px;color:var(–muted);line-height:1.6;padding:0 22px;margin-bottom:18px;}
+
+/* DAY CHIPS */
+.day-row{display:flex;gap:8px;padding:0 22px;overflow-x:auto;scrollbar-width:none;margin-bottom:18px;}
+.day-row::-webkit-scrollbar{display:none;}
+.day-chip{flex-shrink:0;background:none;border:1.5px solid var(–faint2);border-radius:100px;padding:7px 14px;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(–muted);cursor:pointer;transition:var(–t);}
+.day-chip.on{background:var(–accent);border-color:var(–accent);color:#fff;}
+.day-chip.school-day::after{content:’·’;margin-left:3px;color:var(–gold);}
+
+/* DAILY BANNER */
+.day-banner{margin:0 22px 16px;background:linear-gradient(135deg,var(–accent),var(–accent2));border-radius:var(–r);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;}
+.day-banner-name{font-family:var(–serif);font-size:20px;color:#fff;font-style:italic;}
+.day-banner-tag{font-size:9px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.7);}
+.day-banner-macros{display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
+.day-banner-macro{font-size:12px;color:rgba(255,255,255,0.9);font-weight:500;}
+
+/* MEAL CARDS */
+.meal-grid{display:flex;flex-direction:column;gap:10px;padding:0 22px;}
+.meal-card{background:#fff;border:1px solid var(–faint2);border-radius:var(–r);display:flex;overflow:hidden;cursor:pointer;transition:var(–t);box-shadow:var(–sh);}
+.meal-card:active{transform:scale(0.985);box-shadow:none;}
+.meal-card-bar{width:3px;flex-shrink:0;}
+.meal-card-emoji{width:62px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;background:var(–paper);}
+.meal-card-body{flex:1;padding:12px 14px;min-width:0;}
+.meal-card-type{font-size:8px;font-weight:700;letter-spacing:2px;color:var(–muted);text-transform:uppercase;margin-bottom:3px;}
+.meal-card-name{font-family:var(–serif);font-size:16px;font-weight:500;color:var(–ink);line-height:1.2;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.meal-macros{display:flex;gap:14px;}
+.macro{display:flex;flex-direction:column;gap:1px;}
+.macro-v{font-size:13px;font-weight:600;color:var(–ink);}
+.macro-v.g{color:var(–accent);}
+.macro-l{font-size:8px;color:var(–muted);text-transform:uppercase;letter-spacing:1px;}
+.meal-card-end{display:flex;align-items:center;padding-right:14px;color:var(–faint);}
+.portable-badge{font-size:9px;font-weight:600;letter-spacing:1px;color:var(–gold);background:var(–gold-dim);padding:2px 7px;border-radius:100px;margin-top:4px;display:inline-block;}
+
+/* RECIPE OVERLAY */
+.roverlay{position:fixed;inset:0;z-index:100;background:var(–paper);transform:translateY(102%);transition:transform 0.42s cubic-bezier(0.4,0,0.2,1);overflow-y:auto;max-width:430px;margin:0 auto;}
+.roverlay::-webkit-scrollbar{display:none;}
+.roverlay.open{transform:translateY(0);}
+.r-hero{padding:54px 22px 24px;position:relative;border-bottom:1px solid var(–faint2);overflow:hidden;}
+.r-hero-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;font-size:200px;opacity:0.05;pointer-events:none;overflow:hidden;padding-right:-10px;line-height:1;}
+.r-back{position:absolute;top:14px;left:22px;background:var(–paper2);border:none;border-radius:100px;padding:7px 14px;font-family:var(–sans);font-size:11px;font-weight:600;letter-spacing:1px;color:var(–ink);cursor:pointer;z-index:2;transition:var(–t);}
+.r-tag{display:inline-block;font-size:8px;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:4px 10px;border-radius:100px;background:var(–accent-dim);color:var(–accent);border:1px solid rgba(44,110,73,0.25);margin-bottom:10px;position:relative;z-index:1;}
+.r-emoji{font-size:48px;display:block;margin-bottom:10px;position:relative;z-index:1;}
+.r-name{font-family:var(–serif);font-size:32px;font-weight:500;color:var(–ink);line-height:1.05;margin-bottom:6px;position:relative;z-index:1;}
+.r-desc{font-size:13px;color:var(–muted);line-height:1.6;position:relative;z-index:1;}
+.r-stats{display:flex;border-bottom:1px solid var(–faint2);}
+.r-stat{flex:1;display:flex;flex-direction:column;align-items:center;padding:16px 8px;gap:3px;border-right:1px solid var(–faint2);}
+.r-stat:last-child{border-right:none;}
+.r-stat-v{font-size:18px;font-weight:700;color:var(–ink);}
+.r-stat-v.g{color:var(–accent);}
+.r-stat-l{font-size:8px;text-transform:uppercase;letter-spacing:1.5px;color:var(–muted);font-weight:600;}
+.r-sec{padding:20px 22px;border-bottom:1px solid var(–faint2);}
+.r-sec-title{font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(–accent);margin-bottom:14px;}
+.ing-list{display:flex;flex-direction:column;gap:7px;}
+.ing-row{display:flex;align-items:center;gap:12px;padding:9px 13px;background:#fff;border-radius:var(–r-sm);border:1px solid var(–faint2);}
+.ing-amt{font-size:11px;font-weight:700;color:var(–gold);min-width:68px;}
+.ing-item{font-size:13px;color:var(–ink);}
+.step-list{display:flex;flex-direction:column;gap:10px;}
+.step-card{display:flex;gap:12px;padding:13px;background:#fff;border-radius:var(–r-sm);border:1px solid var(–faint2);align-items:flex-start;}
+.step-n{width:26px;height:26px;border-radius:50%;background:var(–accent-dim);border:1px solid rgba(44,110,73,0.3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(–accent);flex-shrink:0;}
+.step-b{flex:1;}
+.step-t{font-size:12px;font-weight:600;color:var(–ink);margin-bottom:3px;}
+.step-d{font-size:12px;color:var(–muted);line-height:1.65;white-space:pre-line;}
+.tip-list{display:flex;flex-direction:column;gap:7px;}
+.tip-row{display:flex;gap:9px;align-items:flex-start;padding:11px 13px;background:#fff;border-radius:var(–r-sm);border-left:3px solid var(–gold);border:1px solid var(–faint2);border-left:3px solid var(–gold);}
+.tip-dot{color:var(–gold);flex-shrink:0;margin-top:1px;font-size:12px;}
+.tip-t{font-size:12px;color:var(–muted);line-height:1.6;}
+.prep-cards{display:flex;flex-direction:column;gap:9px;}
+.prep-card{padding:13px;background:#fff;border-radius:var(–r-sm);border:1px solid var(–faint2);}
+.prep-card-title{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(–gold);margin-bottom:5px;}
+.prep-card-t{font-size:12px;color:var(–muted);line-height:1.65;}
+.log-btn{margin:18px 22px 8px;width:calc(100% - 44px);background:var(–accent);border:none;border-radius:var(–r);padding:15px;color:#fff;font-family:var(–sans);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:var(–t);display:flex;align-items:center;justify-content:center;gap:8px;}
+.log-btn:active{opacity:0.85;}
+.log-btn.logged{background:var(–paper2);color:var(–accent);border:1.5px solid var(–accent);}
+.r-bottom-pad{height:24px;}
+
+/* PROGRESS TAB */
+.prog-header{margin:22px 22px 0;background:linear-gradient(135deg,var(–accent),var(–accent2));border-radius:var(–r);padding:20px;color:#fff;}
+.prog-h-label{font-size:9px;font-weight:600;letter-spacing:3px;text-transform:uppercase;opacity:0.7;margin-bottom:4px;}
+.prog-h-title{font-family:var(–serif);font-size:22px;font-weight:400;font-style:italic;margin-bottom:16px;}
+.prog-rings{display:flex;gap:8px;justify-content:space-around;}
+.prog-ring-item{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.prog-ring-lbl{font-size:8px;font-weight:600;letter-spacing:2px;text-transform:uppercase;opacity:0.75;}
+.streak-row{display:flex;gap:6px;margin:18px 22px 0;}
+.streak-card{flex:1;background:#fff;border:1px solid var(–faint2);border-radius:var(–r);padding:14px;text-align:center;box-shadow:var(–sh);}
+.streak-num{font-size:28px;font-weight:700;color:var(–accent);}
+.streak-lbl{font-size:9px;color:var(–muted);text-transform:uppercase;letter-spacing:2px;font-weight:600;}
+.week-grid{margin:18px 22px 0;background:#fff;border:1px solid var(–faint2);border-radius:var(–r);overflow:hidden;box-shadow:var(–sh);}
+.week-grid-hdr{padding:14px 16px;border-bottom:1px solid var(–faint2);font-size:9px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(–accent);}
+.week-row{display:flex;gap:0;}
+.week-cell{flex:1;display:flex;flex-direction:column;align-items:center;padding:12px 4px;border-right:1px solid var(–faint2);gap:5px;}
+.week-cell:last-child{border-right:none;}
+.week-day-lbl{font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(–muted);}
+.week-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.week-dot.hit{background:var(–accent-dim);border:1.5px solid var(–accent);}
+.week-dot.miss{background:var(–paper2);border:1.5px solid var(–faint2);}
+.week-dot.today{background:var(–accent);border:1.5px solid var(–accent);}
+.week-pro{font-size:10px;font-weight:600;color:var(–ink);}
+.history-list{display:flex;flex-direction:column;gap:8px;margin:18px 22px 0;}
+.hist-card{background:#fff;border:1px solid var(–faint2);border-radius:var(–r);overflow:hidden;box-shadow:var(–sh);}
+.hist-hdr{padding:12px 14px;border-bottom:1px solid var(–faint2);display:flex;justify-content:space-between;align-items:center;}
+.hist-day{font-family:var(–serif);font-size:16px;font-weight:500;color:var(–ink);}
+.hist-macros{font-size:11px;color:var(–accent);font-weight:600;}
+.hist-meals{padding:8px 14px;display:flex;flex-direction:column;gap:5px;}
+.hist-meal{font-size:12px;color:var(–muted);display:flex;align-items:center;gap:6px;}
+.hist-meal-dot{width:5px;height:5px;border-radius:50%;background:var(–accent);flex-shrink:0;}
+.empty-state{text-align:center;padding:48px 22px;color:var(–muted);}
+.empty-icon{font-size:44px;display:block;margin-bottom:12px;}
+.empty-title{font-family:var(–serif);font-size:20px;color:var(–ink);margin-bottom:6px;}
+.empty-sub{font-size:13px;line-height:1.7;}
+
+/* QUICK LOG */
+.qlog-section{padding:22px;}
+.qlog-input-row{display:flex;gap:8px;margin-bottom:14px;}
+.qlog-input{flex:1;background:#fff;border:1.5px solid var(–faint2);border-radius:var(–r-sm);padding:11px 13px;font-family:var(–sans);font-size:13px;color:var(–ink);outline:none;}
+.qlog-input:focus{border-color:var(–accent);}
+.qlog-add-btn{background:var(–accent);border:none;border-radius:var(–r-sm);padding:0 16px;color:#fff;font-family:var(–sans);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.recipe-select-grid{display:flex;flex-direction:column;gap:8px;}
+.rs-card{background:#fff;border:1.5px solid var(–faint2);border-radius:var(–r-sm);padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:var(–t);}
+.rs-card:active,.rs-card.sel{border-color:var(–accent);background:var(–accent-dim);}
+.rs-emoji{font-size:20px;}
+.rs-body{flex:1;min-width:0;}
+.rs-name{font-size:13px;font-weight:600;color:var(–ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rs-macros{font-size:11px;color:var(–muted);}
+.rs-check{color:var(–accent);font-size:16px;font-weight:700;}
+.manual-form{background:#fff;border:1px solid var(–faint2);border-radius:var(–r);padding:16px;}
+.manual-title{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(–accent);margin-bottom:12px;}
+.manual-row{display:flex;gap:8px;margin-bottom:10px;}
+.manual-field{flex:1;display:flex;flex-direction:column;gap:4px;}
+.manual-lbl{font-size:9px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(–muted);}
+.manual-inp{background:var(–paper);border:1.5px solid var(–faint2);border-radius:var(–r-sm);padding:9px 11px;font-family:var(–sans);font-size:13px;color:var(–ink);outline:none;width:100%;}
+.manual-inp:focus{border-color:var(–accent);}
+.manual-submit{width:100%;background:var(–accent);border:none;border-radius:var(–r-sm);padding:13px;color:#fff;font-family:var(–sans);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;margin-top:4px;}
+
+/* SCHOOL PACK */
+.pack-banner{margin:22px 22px 0;background:var(–ink);border-radius:var(–r);padding:18px;position:relative;overflow:hidden;}
+.pack-banner-label{font-size:9px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:3px;}
+.pack-banner-title{font-family:var(–serif);font-size:22px;color:#fff;font-style:italic;margin-bottom:2px;}
+.pack-banner-sub{font-size:12px;color:rgba(255,255,255,0.5);}
+.pack-banner-emoji{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:52px;opacity:0.25;}
+.pack-checklist{margin:14px 22px 0;display:flex;flex-direction:column;gap:8px;}
+.check-item{background:#fff;border:1.5px solid var(–faint2);border-radius:var(–r-sm);padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:var(–t);}
+.check-item.checked{border-color:var(–accent);background:var(–accent-dim);}
+.check-box{width:22px;height:22px;border-radius:6px;border:2px solid var(–faint);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(–t);}
+.check-item.checked .check-box{background:var(–accent);border-color:var(–accent);color:#fff;}
+.check-label{flex:1;font-size:13px;font-weight:500;color:var(–ink);}
+.check-item.checked .check-label{text-decoration:line-through;color:var(–muted);}
+.check-emoji{font-size:18px;}
+.today-meals{margin:16px 22px 0;display:flex;flex-direction:column;gap:8px;}
+.today-meal-card{background:#fff;border:1px solid var(–faint2);border-radius:var(–r);display:flex;align-items:center;gap:12px;padding:12px 14px;box-shadow:var(–sh);}
+.today-meal-emoji{font-size:24px;}
+.today-meal-body{flex:1;}
+.today-meal-type{font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(–muted);margin-bottom:2px;}
+.today-meal-name{font-size:14px;font-weight:500;color:var(–ink);font-family:var(–serif);}
+.today-meal-pro{font-size:11px;color:var(–accent);font-weight:600;margin-top:1px;}
+
+/* PREP TAB */
+.prep-timeline{padding:0 22px;}
+.prep-t-step{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start;}
+.prep-t-num{width:30px;height:30px;border-radius:50%;background:var(–accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.prep-t-body{flex:1;padding-top:4px;}
+.prep-t-title{font-size:13px;font-weight:600;color:var(–ink);margin-bottom:3px;}
+.prep-t-text{font-size:12px;color:var(–muted);line-height:1.7;}
+.prep-t-line{width:2px;background:var(–faint2);margin:0 14px;height:16px;}
+.batch-card{margin:0 22px 10px;background:#fff;border:1px solid var(–faint2);border-radius:var(–r);padding:14px;box-shadow:var(–sh);}
+.batch-card-emoji{font-size:24px;margin-bottom:8px;}
+.batch-card-title{font-size:13px;font-weight:600;color:var(–ink);margin-bottom:4px;}
+.batch-card-text{font-size:12px;color:var(–muted);line-height:1.7;}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);background:var(–ink);border-radius:100px;padding:11px 20px;font-size:12px;font-weight:600;color:#fff;z-index:200;transition:transform 0.38s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;letter-spacing:0.5px;box-shadow:var(–sh-lg);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* RING SVG */
+.ring-svg{transform:rotate(-90deg);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp 0.35s ease both;}
+`;
+
+// ═══════════════════════════════════════════════════════════════
+// RING
+// ═══════════════════════════════════════════════════════════════
+function Ring({ val, max, color, label, size = 64, stroke = 5 }) {
+const r = (size - stroke * 2) / 2;
+const circ = 2 * Math.PI * r;
+const pct = Math.min(val / max, 1);
+return (
+<div className="prog-ring-item">
+<svg width={size} height={size} className="ring-svg">
+<circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth={stroke}/>
+<circle cx={size/2} cy={size/2} r={r} fill=“none” stroke={color} strokeWidth={stroke}
+strokeDasharray={`${pct*circ} ${circ}`} strokeLinecap=“round”
+style={{transition:“stroke-dasharray 0.8s cubic-bezier(0.4,0,0.2,1)”}}/>
+<text x={size/2} y={size/2} textAnchor=“middle” dominantBaseline=“central”
+style={{fill:”#fff”,fontSize:“11px”,fontWeight:700,fontFamily:”‘Jost’,sans-serif”,transform:“rotate(90deg)”,transformOrigin:`${size/2}px ${size/2}px`}}>
+{val}
+</text>
+</svg>
+<div className="prog-ring-lbl">{label}</div>
+</div>
+);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RECIPE OVERLAY
+// ═══════════════════════════════════════════════════════════════
+function RecipeOverlay({ recipe, onClose, onLog, isLogged }) {
+const [loggedNow, setLoggedNow] = useState(false);
+useEffect(() => { setLoggedNow(false); }, [recipe]);
+
+function handle() {
+onLog(recipe);
+setLoggedNow(true);
+}
+
+return (
+<div className={`roverlay ${recipe ? "open" : ""}`}>
+{recipe && <>
+<div className="r-hero">
+<div className="r-hero-bg">{recipe.emoji}</div>
+<button className="r-back" onClick={onClose}>← Back</button>
+<div className="r-tag">{recipe.tag}</div>
+<span className="r-emoji">{recipe.emoji}</span>
+<div className="r-name">{recipe.name}</div>
+<div className="r-desc">{recipe.desc}</div>
+{recipe.portable && <span className=“portable-badge” style={{marginTop:8,display:“inline-block”}}>🎒 School-friendly</span>}
+</div>
+
+```
+    <div className="r-stats">
+      {[["protein","g","g"],[recipe.carbs+"g","Carbs",""],[recipe.calories,"kcal",""],[recipe.prepTime,"Prep",""],[recipe.cookTime,"Cook",""]].map(([v,l,c],i)=>(
+        <div key={i} className="r-stat">
+          <div className={`r-stat-v ${i===0?"g":""}`}>{i===0?recipe.protein+"g":v}</div>
+          <div className="r-stat-l">{i===0?"Protein":l}</div>
+        </div>
+      ))}
+    </div>
+
+    <div className="r-sec">
+      <div className="r-sec-title">Ingredients</div>
+      <div className="ing-list">
+        {recipe.ingredients.map((ing,i)=>(
+          <div key={i} className="ing-row">
+            <span className="ing-amt">{ing.amt}</span>
+            <span className="ing-item">{ing.item}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div className="r-sec">
+      <div className="r-sec-title">How to Cook</div>
+      <div className="step-list">
+        {recipe.steps.map((s,i)=>(
+          <div key={i} className="step-card">
+            <div className="step-n">{i+1}</div>
+            <div className="step-b">
+              <div className="step-t">{s.t}</div>
+              <div className="step-d">{s.d}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div className="r-sec">
+      <div className="r-sec-title">Tips</div>
+      <div className="tip-list">
+        {recipe.tips.map((t,i)=>(
+          <div key={i} className="tip-row">
+            <span className="tip-dot">◆</span>
+            <span className="tip-t">{t}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div className="r-sec">
+      <div className="r-sec-title">Meal Prep Info</div>
+      <div className="prep-cards">
+        {[["🧊 Fridge Life", recipe.prepInfo.fridge],["📦 Storage", recipe.prepInfo.storage],["🔥 Reheating", recipe.prepInfo.reheat]].map(([t,v],i)=>(
+          <div key={i} className="prep-card">
+            <div className="prep-card-title">{t}</div>
+            <div className="prep-card-t">{v}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <button className={`log-btn ${loggedNow||isLogged?"logged":""}`} onClick={handle}>
+      {loggedNow||isLogged ? "✓ Logged to Today" : "+ Log This Meal"}
+    </button>
+    <div className="r-bottom-pad"/>
+  </>}
+</div>
+```
+
+);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MEAL PLAN TAB
+// ═══════════════════════════════════════════════════════════════
+function MealPlanTab({ onOpen }) {
+const todayIdx = Math.min(new Date().getDay() === 0 ? 6 : new Date().getDay() - 1, 6);
+const [sel, setSel] = useState(todayIdx);
+const plan = WEEKLY_PLAN[sel];
+const meals = plan.meals;
+const total = Object.values(meals).reduce((a,id)=>({
+protein: a.protein+RECIPES[id].protein,
+carbs: a.carbs+RECIPES[id].carbs,
+calories: a.calories+RECIPES[id].calories,
+}),{protein:0,carbs:0,calories:0});
+const types = { breakfast:“BREAKFAST”, lunch:“LUNCH”, snack:“SNACK”, dinner:“DINNER” };
+
+return (
+<div className="scr">
+<div className="sec">
+<div className="sec-lbl">7-Day Plan</div>
+<div className="day-row">
+{WEEKLY_PLAN.map((d,i)=>(
+<button key={d.day} className={`day-chip ${sel===i?"on":""} ${d.school?"school-day":""}`} onClick={()=>setSel(i)}>
+{d.day}
+</button>
+))}
+</div>
+<div className="day-banner">
+<div>
+<div className="day-banner-tag">{plan.school?“SCHOOL DAY”:“WEEKEND”}</div>
+<div className="day-banner-name">{plan.full}</div>
+</div>
+<div className="day-banner-macros">
+<span className=“day-banner-macro” style={{color:”#A8E6C0”,fontWeight:700}}>{total.protein}g protein</span>
+<span className="day-banner-macro">{total.carbs}g carbs</span>
+<span className="day-banner-macro">{total.calories} kcal</span>
+</div>
+</div>
+<div style={{height:14}}/>
+<div className="meal-grid">
+{Object.entries(meals).map(([type,id])=>{
+const r = RECIPES[id];
+return (
+<div key={type} className=“meal-card fu” onClick={()=>onOpen(r)}>
+<div className="meal-card-bar" style={{background:r.color}}/>
+<div className="meal-card-emoji">{r.emoji}</div>
+<div className="meal-card-body">
+<div className="meal-card-type">{types[type]}</div>
+<div className="meal-card-name">{r.name}</div>
+<div className="meal-macros">
+<div className="macro"><div className="macro-v g">{r.protein}g</div><div className="macro-l">Protein</div></div>
+<div className="macro"><div className="macro-v">{r.carbs}g</div><div className="macro-l">Carbs</div></div>
+<div className="macro"><div className="macro-v">{r.calories}</div><div className="macro-l">kcal</div></div>
+</div>
+{r.portable && <div><span className="portable-badge">🎒 Portable</span></div>}
+</div>
+<div className="meal-card-end">›</div>
+</div>
+);
+})}
+</div>
+</div>
+</div>
+);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RECIPES TAB
+// ═══════════════════════════════════════════════════════════════
+function RecipesTab({ onOpen }) {
+const groups = {
+“Core Cooking Guides”: Object.values(RECIPES).filter(r=>r.tag===“CORE GUIDE”),
+“School Lunches”: Object.values(RECIPES).filter(r=>r.tag===“SCHOOL LUNCH”),
+“Breakfast”: Object.values(RECIPES).filter(r=>r.tag===“BREAKFAST”),
+“Snacks”: Object.values(RECIPES).filter(r=>r.tag===“SNACK”),
+};
+return (
+<div className="scr">
+{Object.entries(groups).map(([label, recipes])=>(
+<div key={label} className="sec">
+<div className="sec-lbl">{label}</div>
+<div className="meal-grid">
+{recipes.map(r=>(
+<div key={r.id} className=“meal-card” onClick={()=>onOpen(r)}>
+<div className="meal-card-bar" style={{background:r.color}}/>
+<div className="meal-card-emoji">{r.emoji}</div>
+<div className="meal-card-body">
+<div className="meal-card-type">{r.tag}</div>
+<div className="meal-card-name">{r.name}</div>
+<div className="meal-macros">
+<div className="macro"><div className="macro-v g">{r.protein}g</div><div className="macro-l">Protein</div></div>
+<div className="macro"><div className="macro-v">{r.carbs}g</div><div className="macro-l">Carbs</div></div>
+<div className="macro"><div className="macro-v">{r.calories}</div><div className="macro-l">kcal</div></div>
+</div>
+</div>
+<div className="meal-card-end">›</div>
+</div>
+))}
+</div>
+</div>
+))}
+</div>
+);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PROGRESS TAB
+// ═══════════════════════════════════════════════════════════════
+function ProgressTab({ mealLog }) {
+const today = new Date().toDateString();
+const todayLog = mealLog[today] || [];
+const todayProtein = todayLog.reduce((a,m)=>a+m.protein,0);
+const todayCalories = todayLog.reduce((a,m)=>a+m.calories,0);
+
+const weekData = DAYS.map((day,i)=>{
+const date = new Date();
+const todayDow = date.getDay()===0?6:date.getDay()-1;
+const diff = i - todayDow;
+const d = new Date(date); d.setDate(d.getDate()+diff);
+const key = d.toDateString();
+const log = mealLog[key]||[];
+const protein = log.reduce((a,m)=>a+m.protein,0);
+return { day, protein, hit: protein>=PROTEIN_GOAL, isToday: diff===0, past: diff<=0 };
+});
+
+const streak = (() => {
+let s=0;
+for(let i=weekData.length-1;i>=0;i–){
+if(weekData[i].hit&&weekData[i].past) s++;
+else if(weekData[i].past) break;
+}
+return s;
+})();
+
+const totalDaysHit = weekData.filter(d=>d.hit&&d.past).length;
+
+const historyEntries = Object.entries(mealLog)
+.filter(([,meals])=>meals.length>0)
+.sort((a,b)=>new Date(b[0])-new Date(a[0]))
+.slice(0,7);
+
+return (
+<div className="scr">
+<div className=“prog-header” style={{margin:“22px 22px 0”}}>
+<div className="prog-h-label">This Week</div>
+<div className="prog-h-title">Your Progress</div>
+<div className="prog-rings">
+<Ring val={todayProtein} max={PROTEIN_GOAL} color="#6EE7A0" label="Protein (g)" size={68}/>
+<Ring val={todayCalories} max={CALORIE_GOAL} color="#93C5FD" label="Calories" size={68}/>
+<Ring val={Math.min(todayLog.length,4)} max={4} color="#FCD34D" label="Meals" size={68}/>
+</div>
+</div>
+
+```
+  <div className="streak-row">
+    <div className="streak-card">
+      <div className="streak-num">🔥{streak}</div>
+      <div className="streak-lbl">Day Streak</div>
+    </div>
+    <div className="streak-card">
+      <div className="streak-num" style={{color:"var(--gold)"}}>{totalDaysHit}</div>
+      <div className="streak-lbl">Days Hit This Week</div>
+    </div>
+    <div className="streak-card">
+      <div className="streak-num" style={{color:"var(--warn)"}}>{PROTEIN_GOAL}g</div>
+      <div className="streak-lbl">Daily Target</div>
+    </div>
+  </div>
+
+  <div className="week-grid" style={{margin:"16px 22px 0"}}>
+    <div className="week-grid-hdr">Weekly Protein Goals</div>
+    <div className="week-row">
+      {weekData.map(d=>(
+        <div key={d.day} className="week-cell">
+          <div className="week-day-lbl">{d.day}</div>
+          <div className={`week-dot ${d.isToday?"today":d.hit&&d.past?"hit":"miss"}`}>
+            {d.hit&&d.past?"✓":d.isToday?"•":""}
+          </div>
+          <div className="week-pro">{d.protein>0?d.protein+"g":"—"}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div style={{padding:"22px 22px 0"}}>
+    <div className="sec-lbl" style={{padding:0,marginBottom:12}}>Meal History</div>
+  </div>
+  {historyEntries.length===0 ? (
+    <div className="empty-state">
+      <span className="empty-icon">📈</span>
+      <div className="empty-title">No history yet</div>
+      <div className="empty-sub">Log your first meal to start tracking your progress.</div>
+    </div>
+  ) : (
+    <div className="history-list">
+      {historyEntries.map(([dateStr, meals])=>{
+        const protein = meals.reduce((a,m)=>a+m.protein,0);
+        const calories = meals.reduce((a,m)=>a+m.calories,0);
+        const isToday = dateStr===today;
+        return (
+          <div key={dateStr} className="hist-card">
+            <div className="hist-hdr">
+              <div className="hist-day">{isToday?"Today":new Date(dateStr).toLocaleDateString("en-GB",{weekday:"long",month:"short",day:"numeric"})}</div>
+              <div className="hist-macros">{protein}g protein · {calories} kcal</div>
+            </div>
+            <div className="hist-meals">
+              {meals.map((m,i)=>(
+                <div key={i} className="hist-meal">
+                  <div className="hist-meal-dot"/>
+                  {m.emoji} {m.name} — <span style={{color:"var(--accent)",fontWeight:600}}>{m.protein}g</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  )}
+  <div style={{height:20}}/>
+</div>
+```
+
+);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// QUICK LOG TAB
+// ═══════════════════════════════════════════════════════════════
+function QuickLogTab({ onLog, todayLog }) {
+const [mode, setMode] = useState(“select”); // select | manual
+const [sel, setSel] = useState(null);
+const [manName, setManName] = useState(””); const [manPro, setManPro] = useState(””); const [manCarb, setManCarb] = useState(””); const [manCal, setManCal] = useState(””);
+const all = Object.values(RECIPES);
+
+function doLog() { if(sel) { onLog(sel); setSel(null); } }
+function doManual() {
+if(!manName||!manPro) return;
+onLog({ id:“manual-”+Date.now(), name:manName, emoji:“📝”, protein:+manPro||0, carbs:+manCarb||0, calories:+manCal||0 });
+setManName(””); setManPro(””); setManCarb(””); setManCal(””);
+}
+
+return (
+<div className="scr">
+<div className="qlog-section">
+<div className="sec-lbl" style={{padding:0,marginBottom:12}}>Quick Add Meal</div>
+<div style={{display:“flex”,gap:8,marginBottom:16}}>
+<button onClick={()=>setMode(“select”)} style={{flex:1,padding:“10px”,borderRadius:8,border:“1.5px solid”,borderColor:mode===“select”?“var(–accent)”:“var(–faint2)”,background:mode===“select”?“var(–accent-dim)”:”#fff”,color:mode===“select”?“var(–accent)”:“var(–muted)”,fontFamily:“var(–sans)”,fontSize:11,fontWeight:600,letterSpacing:“1.5px”,textTransform:“uppercase”,cursor:“pointer”}}>
+From Recipe
+</button>
+<button onClick={()=>setMode(“manual”)} style={{flex:1,padding:“10px”,borderRadius:8,border:“1.5px solid”,borderColor:mode===“manual”?“var(–accent)”:“var(–faint2)”,background:mode===“manual”?“var(–accent-dim)”:”#fff”,color:mode===“manual”?“var(–accent)”:“var(–muted)”,fontFamily:“var(–sans)”,fontSize:11,fontWeight:600,letterSpacing:“1.5px”,textTransform:“uppercase”,cursor:“pointer”}}>
+Manual Entry
+</button>
+</div>
+
+```
+    {mode==="select" && <>
+      <div className="recipe-select-grid">
+        {all.map(r=>{
+          const logged = todayLog.some(m=>m.id===r.id);
+          return (
+            <div key={r.id} className={`rs-card ${sel?.id===r.id?"sel":""}`} onClick={()=>setSel(sel?.id===r.id?null:r)}>
+              <span className="rs-emoji">{r.emoji}</span>
+              <div className="rs-body">
+                <div className="rs-name">{r.name}</div>
+                <div className="rs-macros">{r.protein}g protein · {r.calories} kcal {logged?"· ✓ logged":""}</div>
+              </div>
+              {sel?.id===r.id && <span className="rs-check">✓</span>}
+            </div>
+          );
+        })}
+      </div>
+      {sel && (
+        <button onClick={doLog} style={{width:"100%",marginTop:14,background:"var(--accent)",border:"none",borderRadius:"var(--r-sm)",padding:14,color:"#fff",fontFamily:"var(--sans)",fontSize:11,fontWeight:700,letterSpacing:"2px",textTransform:"uppercase",cursor:"pointer"}}>
+          + Log {sel.name}
+        </button>
+      )}
+    </>}
+
+    {mode==="manual" && (
+      <div className="manual-form">
+        <div className="manual-title">Manual Entry</div>
+        <div style={{marginBottom:10}}>
+          <div className="manual-lbl" style={{marginBottom:4}}>Meal Name</div>
+          <input className="manual-inp" placeholder="e.g. Tuna wrap" value={manName} onChange={e=>setManName(e.target.value)}/>
+        </div>
+        <div className="manual-row">
+          <div className="manual-field">
+            <div className="manual-lbl">Protein (g)</div>
+            <input className="manual-inp" type="number" placeholder="0" value={manPro} onChange={e=>setManPro(e.target.value)}/>
+          </div>
+          <div className="manual-field">
+            <div className="manual-lbl">Carbs (g)</div>
+            <input className="manual-inp" type="number" placeholder="0" value={manCarb} onChange={e=>setManCarb(e.target.value)}/>
+          </div>
+          <div className="manual-field">
+            <div className="manual-lbl">Calories</div>
+            <input className="manual-inp" type="number" placeholder="0" value={manCal} onChange={e=>setManCal(e.target.value)}/>
+          </div>
+        </div>
+        <button className="manual-submit" onClick={doManual}>+ Add Meal</button>
+      </div>
+    )}
+  </div>
+
+  {todayLog.length>0 && (
+    <div style={{padding:"0 22px"}}>
+      <div className="sec-lbl" style={{padding:0,marginBottom:12}}>Logged Today</div>
+      <div style={{display:"flex",flexDirection:"column",gap:8}}>
+        {todayLog.map((m,i)=>(
+          <div key={i} style={{background:"#fff",border:"1px solid var(--faint2)",borderRadius:10,padding:"11px 14px",display:"flex",alignItems:"center",gap:10}}>
+            <span style={{fontSize:20}}>{m.emoji}</span>
+            <div style={{flex:1}}>
+              <div style={{fontSize:13,fontWeight:500,color:"var(--ink)"}}>{m.name}</div>
+              <div style={{fontSize:11,color:"var(--accent)",fontWeight:600}}>{m.protein}g protein · {m.calories} kcal</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+  <div style={{height:24}}/>
+</div>
+```
+
+);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SCHOOL PACK TAB
+// ═══════════════════════════════════════════════════════════════
+function SchoolPackTab({ onOpen }) {
+const dow = new Date().getDay();
+const idx = dow===0?6:dow-1;
+const isSchool = idx<5;
+const plan = WEEKLY_PLAN[Math.min(idx,4)]; // use Friday plan for weekends
+const [checks, setChecks] = useStorage(“pack-checks-”+new Date().toDateString(), {});
+
+const checkItems = [
+{ id:“lunchbox”, label:“Packed lunch box”, emoji:“📦” },
+{ id:“water”, label:“Water bottle (750ml+)”, emoji:“💧” },
+{ id:“snack”, label:“Snack packed”, emoji:“🍎” },
+{ id:“fork”, label:“Fork / utensils”, emoji:“🍴” },
+{ id:“icepack”, label:“Ice pack (for yogurt/chicken)”, emoji:“🧊” },
+];
+
+const todayLunchId = plan.meals.lunch;
+const todaySnackId = plan.meals.snack;
+
+return (
+<div className="scr">
+<div className="pack-banner">
+<div className="pack-banner-label">{WEEKLY_PLAN[Math.min(idx,6)].full}</div>
+<div className="pack-banner-title">{isSchool?“What to Pack Today”:“Rest Day”}</div>
+<div className="pack-banner-sub">{isSchool?“School day — portable meals selected”:“No school — cook at home”}</div>
+<div className="pack-banner-emoji">🎒</div>
+</div>
+
+```
+  {isSchool && <>
+    <div style={{padding:"20px 22px 0"}}>
+      <div className="sec-lbl" style={{padding:0,marginBottom:12}}>Today's School Meals</div>
+    </div>
+    <div className="today-meals">
+      {[{type:"LUNCH",id:todayLunchId},{type:"SNACK",id:todaySnackId}].map(({type,id})=>{
+        const r = RECIPES[id];
+        return (
+          <div key={type} className="today-meal-card" onClick={()=>onOpen(r)} style={{cursor:"pointer"}}>
+            <span className="today-meal-emoji">{r.emoji}</span>
+            <div className="today-meal-body">
+              <div className="today-meal-type">{type}</div>
+              <div className="today-meal-name">{r.name}</div>
+              <div className="today-meal-pro">{r.protein}g protein · {r.calories} kcal — tap for recipe</div>
+            </div>
+            <div style={{color:"var(--faint)",fontSize:18}}>›</div>
+          </div>
+        );
+      })}
+    </div>
+
+    <div style={{padding:"20px 22px 0"}}>
+      <div className="sec-lbl" style={{padding:0,marginBottom:12}}>Pack Checklist</div>
+    </div>
+    <div className="pack-checklist">
+      {checkItems.map(item=>(
+        <div key={item.id} className={`check-item ${checks[item.id]?"checked":""}`}
+          onClick={()=>setChecks(c=>({...c,[item.id]:!c[item.id]}))}>
+          <div className="check-box">{checks[item.id]?"✓":""}</div>
+          <span className="check-label">{item.label}</span>
+          <span className="check-emoji">{item.emoji}</span>
+        </div>
+      ))}
+    </div>
+    <div style={{padding:"14px 22px 0",fontSize:12,color:"var(--muted)",lineHeight:1.7}}>
+      Tap each item as you pack it. Ice pack keeps chicken and yogurt safe for 4+ hours at school.
+    </div>
+  </>}
+
+  <div className="sec" style={{borderTop:"1px solid var(--faint2)",marginTop:20}}>
+    <div className="sec-lbl">School Lunch Swaps</div>
+    <div style={{padding:"0 22px",display:"flex",flexDirection:"column",gap:8}}>
+      {Object.values(RECIPES).filter(r=>r.portable).map(r=>(
+        <div key={r.id} className="today-meal-card" onClick={()=>onOpen(r)} style={{cursor:"pointer"}}>
+          <span className="today-meal-emoji">{r.emoji}</span>
+          <div className="today-meal-body">
+            <div className="today-meal-type">{r.tag}</div>
+            <div className="today-meal-name">{r.name}</div>
+            <div className="today-meal-pro">{r.protein}g protein</div>
+          </div>
+          <div style={{color:"var(--faint)",fontSize:18}}>›</div>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+```
+
+);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PREP TAB
+// ═══════════════════════════════════════════════════════════════
+function PrepTab() {
+return (
+<div className="scr">
+<div className="sec">
+<div className="sec-lbl">Sunday Method</div>
+<div className="sec-title">5-Day School Prep</div>
+<div className="sec-sub">One hour on Sunday feeds you for the entire school week. This is the habit.</div>
+<div className="prep-timeline">
+{[
+{t:“Start the rice (takes longest)”,d:“Cook 3 cups of rice. Follow the Fluffy Rice Guide. It runs 20 min hands-off — start this first and cook everything else while it goes.”},
+{t:“Season + cook 700g chicken”,d:“Coat all chicken in olive oil, garlic powder, paprika, salt, pepper. Oven at 200°C for 25 min. No flipping. Walk away.”},
+{t:“Make chicken fried rice (2–3 portions)”,d:“Use 2 cups of your cooked rice + 150g of cooked chicken. Follow the fried rice recipe. Portion into 2–3 containers.”},
+{t:“Portion the rest of the chicken”,d:“Slice remaining chicken. Divide into containers — 180g per container. Add rice on the side or in separate section.”},
+{t:“Cool everything before sealing”,d:“Let all food cool 15 min on the counter before putting lids on. Hot food creates steam = soggy mess.”},
+{t:“Label and store”,d:“Label each container: MON LUNCH, TUE LUNCH, etc. Stack in fridge. Monday morning: grab and go.”},
+].map((s,i,arr)=>(
+<div key={i}>
+<div className="prep-t-step">
+<div className="prep-t-num">{i+1}</div>
+<div className="prep-t-body">
+<div className="prep-t-title">{s.t}</div>
+<div className="prep-t-text">{s.d}</div>
+</div>
+</div>
+{i<arr.length-1&&<div style={{display:“flex”}}><div style={{width:30,display:“flex”,justifyContent:“center”}}><div style={{width:2,height:12,background:“var(–faint2)”}}></div></div></div>}
+</div>
+))}
+</div>
+</div>
+
+```
+  <div className="sec" style={{borderTop:"1px solid var(--faint2)"}}>
+    <div className="sec-lbl">Batch Breakdown</div>
+    <div className="batch-card">
+      <div className="batch-card-emoji">🍗</div>
+      <div className="batch-card-title">700g Chicken → 4–5 School Lunches</div>
+      <div className="batch-card-text">Season all at once. Cook all at once in oven (25 min). Divide into 180g portions. That's 4–5 lunches done in 30 minutes total. About 42g protein each.</div>
+    </div>
+    <div className="batch-card">
+      <div className="batch-card-emoji">🍚</div>
+      <div className="batch-card-title">3 Cups Rice → 6 Meal Portions</div>
+      <div className="batch-card-text">3 cups uncooked becomes roughly 6 portions of ¾ cup each. Use some for fried rice, rest as plain rice bowls. Lasts all week in the fridge.</div>
+    </div>
+    <div className="batch-card">
+      <div className="batch-card-emoji">🍝</div>
+      <div className="batch-card-title">300g Pasta → 3 School Lunches</div>
+      <div className="batch-card-text">Cook on Sunday, toss with olive oil, store plain. Add chicken when assembling. 3 full lunch portions. Tastes great at room temp — no microwave needed.</div>
+    </div>
+  </div>
+
+  <div className="sec" style={{borderTop:"1px solid var(--faint2)"}}>
+    <div className="sec-lbl">Container Guide</div>
+    <div style={{padding:"0 22px",display:"flex",flexDirection:"column",gap:10}}>
+      {[
+        {e:"📦",t:"Glass containers (best)",d:"Microwave-safe, no plastic, easy to clean. Get 6 medium (700ml). Lasts years."},
+        {e:"🧊",t:"Ice pack",d:"Keep chicken and yogurt safe at school for 4+ hours. Non-negotiable for dairy."},
+        {e:"🥄",t:"Pack a fork",d:"Sounds obvious. You will forget it. Pack it Sunday with the food."},
+      ].map((c,i)=>(
+        <div key={i} className="batch-card" style={{margin:0}}>
+          <div className="batch-card-emoji">{c.e}</div>
+          <div className="batch-card-title">{c.t}</div>
+          <div className="batch-card-text">{c.d}</div>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div style={{height:24}}/>
+</div>
+```
+
+);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// APP
+// ═══════════════════════════════════════════════════════════════
+export default function App() {
+const [tab, setTab] = useState(“plan”);
+const [openRecipe, setOpenRecipe] = useState(null);
+const [mealLog, setMealLog] = useStorage(“sa-meal-log”, {});
+const [toast, setToast] = useState({show:false,msg:””});
+
+const today = new Date().toDateString();
+const todayLog = mealLog[today] || [];
+
+const todayProtein = todayLog.reduce((a,m)=>a+m.protein,0);
+
+const streak = (() => {
+let s=0;
+for(let i=6;i>=0;i–){
+const d=new Date(); d.setDate(d.getDate()-i);
+const log=mealLog[d.toDateString()]||[];
+if(log.reduce((a,m)=>a+m.protein,0)>=PROTEIN_GOAL) s++;
+else if(i<6) break;
+}
+return s;
+})();
+
+function showToast(msg) {
+setToast({show:true,msg});
+setTimeout(()=>setToast({show:false,msg:””}),2400);
+}
+
+function handleLog(recipe) {
+setMealLog(prev=>{
+const todayEntries = prev[today]||[];
+return {…prev,[today]:[…todayEntries,{…recipe,loggedAt:Date.now()}]};
+});
+showToast(`✓ ${recipe.name} logged`);
+}
+
+const TABS = [
+{id:“plan”,label:“Meal Plan”},
+{id:“recipes”,label:“Recipes”},
+{id:“progress”,label:“Progress”},
+{id:“log”,label:“Log Meal”},
+{id:“pack”,label:“Pack”},
+{id:“prep”,label:“Prep”},
+];
+
+return (
+<>
+<style>{CSS}</style>
+<div className="app">
+<div className="hdr">
+<div className="hdr-top">
+<div>
+<div className="hdr-label">Student Athlete</div>
+<div className="hdr-title">Fuel & <em>Nutrition</em></div>
+</div>
+<div className="hdr-streak">
+<div className="hdr-streak-num">🔥{streak}</div>
+<div className="hdr-streak-lbl">Streak</div>
+</div>
+</div>
+</div>
+
+```
+    <div className="nav">
+      {TABS.map(t=>(
+        <button key={t.id} className={`nav-btn ${tab===t.id?"on":""}`} onClick={()=>setTab(t.id)}>
+          {t.label}
+        </button>
+      ))}
+    </div>
+
+    {tab==="plan" && <MealPlanTab onOpen={setOpenRecipe}/>}
+    {tab==="recipes" && <RecipesTab onOpen={setOpenRecipe}/>}
+    {tab==="progress" && <ProgressTab mealLog={mealLog}/>}
+    {tab==="log" && <QuickLogTab onLog={handleLog} todayLog={todayLog}/>}
+    {tab==="pack" && <SchoolPackTab onOpen={setOpenRecipe}/>}
+    {tab==="prep" && <PrepTab/>}
+
+    <RecipeOverlay
+      recipe={openRecipe}
+      onClose={()=>setOpenRecipe(null)}
+      onLog={handleLog}
+      isLogged={openRecipe?todayLog.some(m=>m.id===openRecipe.id):false}
+    />
+
+    <div className={`toast ${toast.show?"show":""}`}>{toast.msg}</div>
+  </div>
+</>
+```
+
+);
+}
